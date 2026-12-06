@@ -1404,31 +1404,21 @@ add_inhibitor_to_menu (PowerManagerButton *button,
                                  ? g_strdup (basename) : g_strconcat (basename, ".desktop", NULL);
   g_autoptr(GDesktopAppInfo) app = g_desktop_app_info_new (desktop_id);
   const gchar *name = app ? g_app_info_get_display_name (G_APP_INFO (app)) : basename;
-  GtkWidget *mi, *row, *img, *labels, *title, *detail;
-  PangoAttrList *attrs;
+  /* Translators: %s is the name of the application pausing power saving. */
+  g_autofree gchar *label = g_strdup_printf (_("%s · Power saving paused"), name);
+  GtkWidget *mi, *row, *img, *status;
 
   mi = gtk_menu_item_new ();
   row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   img = gtk_image_new_from_icon_name ("dialog-information", GTK_ICON_SIZE_MENU);
-  labels = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-  title = gtk_label_new (name);
-  detail = gtk_label_new (_("Pausing power saving"));
+  status = gtk_label_new (label);
 
-  attrs = pango_attr_list_new ();
-  pango_attr_list_insert (attrs, pango_attr_weight_new (PANGO_WEIGHT_BOLD));
-  gtk_label_set_attributes (GTK_LABEL (title), attrs);
-  pango_attr_list_unref (attrs);
-
-  gtk_label_set_xalign (GTK_LABEL (title), 0.0);
-  gtk_label_set_xalign (GTK_LABEL (detail), 0.0);
-  gtk_label_set_max_width_chars (GTK_LABEL (title), 28);
-  gtk_label_set_max_width_chars (GTK_LABEL (detail), 28);
-  gtk_label_set_ellipsize (GTK_LABEL (title), PANGO_ELLIPSIZE_END);
-  gtk_label_set_ellipsize (GTK_LABEL (detail), PANGO_ELLIPSIZE_END);
+  gtk_label_set_xalign (GTK_LABEL (status), 0.0);
+  gtk_label_set_single_line_mode (GTK_LABEL (status), TRUE);
+  gtk_label_set_max_width_chars (GTK_LABEL (status), 36);
+  gtk_label_set_ellipsize (GTK_LABEL (status), PANGO_ELLIPSIZE_END);
   gtk_box_pack_start (GTK_BOX (row), img, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (row), labels, TRUE, TRUE, 0);
-  gtk_box_pack_start (GTK_BOX (labels), title, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (labels), detail, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (row), status, TRUE, TRUE, 0);
   gtk_container_add (GTK_CONTAINER (mi), row);
   gtk_widget_set_tooltip_text (mi, text);
   gtk_widget_set_can_focus (mi, FALSE);
