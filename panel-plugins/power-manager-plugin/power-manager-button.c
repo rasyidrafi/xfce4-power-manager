@@ -38,6 +38,7 @@
 #include "src/xfpm-inhibit.h"
 #endif
 
+#include <gio/gdesktopappinfo.h>
 #include <libxfce4ui/libxfce4ui.h>
 #include <libxfce4util/libxfce4util.h>
 #include <upower.h>
@@ -1398,27 +1399,41 @@ static void
 add_inhibitor_to_menu (PowerManagerButton *button,
                        const gchar *text)
 {
-  GtkWidget *mi, *img;
+  g_autofree gchar *basename = g_path_is_absolute (text) ? g_path_get_basename (text) : g_strdup (text);
+  g_autofree gchar *desktop_id = g_str_has_suffix (basename, ".desktop")
+                                 ? g_strdup (basename) : g_strconcat (basename, ".desktop", NULL);
+  g_autoptr(GDesktopAppInfo) app = g_desktop_app_info_new (desktop_id);
+  const gchar *name = app ? g_app_info_get_display_name (G_APP_INFO (app)) : basename;
+  GtkWidget *mi, *row, *img, *labels, *title, *detail;
+  PangoAttrList *attrs;
 
-  /* Translators this is to display which app is inhibiting
-   * power in the plugin menu. Example:
-   * VLC is currently inhibiting power management
-   */
-  gchar *label = g_strdup_printf (_("%s is currently inhibiting power management"), text);
-
-  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-  mi = gtk_image_menu_item_new_with_label (label);
-  G_GNUC_END_IGNORE_DEPRECATIONS
-  /* add the image */
+  mi = gtk_menu_item_new ();
+  row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   img = gtk_image_new_from_icon_name ("dialog-information", GTK_ICON_SIZE_MENU);
-  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-  gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (mi), img);
-  G_GNUC_END_IGNORE_DEPRECATIONS
+  labels = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  title = gtk_label_new (name);
+  detail = gtk_label_new (_("Pausing power saving"));
 
+  attrs = pango_attr_list_new ();
+  pango_attr_list_insert (attrs, pango_attr_weight_new (PANGO_WEIGHT_BOLD));
+  gtk_label_set_attributes (GTK_LABEL (title), attrs);
+  pango_attr_list_unref (attrs);
+
+  gtk_label_set_xalign (GTK_LABEL (title), 0.0);
+  gtk_label_set_xalign (GTK_LABEL (detail), 0.0);
+  gtk_label_set_max_width_chars (GTK_LABEL (title), 28);
+  gtk_label_set_max_width_chars (GTK_LABEL (detail), 28);
+  gtk_label_set_ellipsize (GTK_LABEL (title), PANGO_ELLIPSIZE_END);
+  gtk_label_set_ellipsize (GTK_LABEL (detail), PANGO_ELLIPSIZE_END);
+  gtk_box_pack_start (GTK_BOX (row), img, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (row), labels, TRUE, TRUE, 0);
+  gtk_box_pack_start (GTK_BOX (labels), title, FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (labels), detail, FALSE, FALSE, 0);
+  gtk_container_add (GTK_CONTAINER (mi), row);
+  gtk_widget_set_tooltip_text (mi, text);
   gtk_widget_set_can_focus (mi, FALSE);
-  gtk_widget_show (mi);
+  gtk_widget_show_all (mi);
   gtk_menu_shell_append (GTK_MENU_SHELL (button->priv->menu), mi);
-  g_free (label);
 }
 
 #ifdef XFCE_PLUGIN
@@ -1448,7 +1463,7 @@ display_inhibitors (PowerManagerButton *button,
     if (reply != NULL)
     {
       GVariantIter *iter;
-      gchar *value;
+      const gchar *value;
 
       g_variant_get (reply, "(as)", &iter);
 
@@ -1458,7 +1473,7 @@ display_inhibitors (PowerManagerButton *button,
       }
 
       /* Add the list of programs to the menu */
-      while (g_variant_iter_next (iter, "s", &value))
+      while (g_variant_iter_next (iter, "&s", &value))
       {
         add_inhibitor_to_menu (button, value);
       }
