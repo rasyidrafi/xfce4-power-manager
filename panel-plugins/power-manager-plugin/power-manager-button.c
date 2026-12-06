@@ -1406,20 +1406,18 @@ add_inhibitor_to_menu (PowerManagerButton *button,
   const gchar *name = app ? g_app_info_get_display_name (G_APP_INFO (app)) : basename;
   /* Translators: %s is the name of the application pausing power saving. */
   g_autofree gchar *label = g_strdup_printf (_("%s · Power saving paused"), name);
-  GtkWidget *mi, *row, *img, *status;
+  GtkWidget *mi, *img, *status;
 
-  mi = gtk_menu_item_new ();
-  row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  mi = gtk_image_menu_item_new_with_label (label);
   img = gtk_image_new_from_icon_name ("dialog-information", GTK_ICON_SIZE_MENU);
-  status = gtk_label_new (label);
+  gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (mi), img);
+  G_GNUC_END_IGNORE_DEPRECATIONS
 
-  gtk_label_set_xalign (GTK_LABEL (status), 0.0);
+  status = gtk_bin_get_child (GTK_BIN (mi));
   gtk_label_set_single_line_mode (GTK_LABEL (status), TRUE);
   gtk_label_set_max_width_chars (GTK_LABEL (status), 36);
   gtk_label_set_ellipsize (GTK_LABEL (status), PANGO_ELLIPSIZE_END);
-  gtk_box_pack_start (GTK_BOX (row), img, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (row), status, TRUE, TRUE, 0);
-  gtk_container_add (GTK_CONTAINER (mi), row);
   gtk_widget_set_tooltip_text (mi, text);
   gtk_widget_set_can_focus (mi, FALSE);
   gtk_widget_show_all (mi);
