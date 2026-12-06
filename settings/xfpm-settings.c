@@ -558,7 +558,7 @@ xfpm_settings_power_supply (XfconfChannel *channel,
   power_profile = GTK_WIDGET (gtk_builder_get_object (xml, widget_id));
   if (profiles_proxy != NULL && (profiles = xfpm_ppd_get_profiles (profiles_proxy)) != NULL)
   {
-    list_store = gtk_list_store_new (1, G_TYPE_STRING);
+    list_store = gtk_list_store_new (2, G_TYPE_STRING, G_TYPE_STRING);
     gtk_combo_box_set_model (GTK_COMBO_BOX (power_profile), GTK_TREE_MODEL (list_store));
 
     for (GSList *l = profiles; l != NULL; l = l->next)
@@ -566,7 +566,18 @@ xfpm_settings_power_supply (XfconfChannel *channel,
       gchar *profile = l->data;
 
       gtk_list_store_append (list_store, &iter);
-      gtk_list_store_set (list_store, &iter, 0, profile, -1);
+      const gchar *label = profile;
+
+      if (g_strcmp0 (profile, "power-saver") == 0)
+        label = _("Power Saver");
+      else if (g_strcmp0 (profile, "balanced") == 0)
+        label = _("Balanced");
+      else if (g_strcmp0 (profile, "performance") == 0)
+        label = _("Performance");
+      else if (g_strcmp0 (profile, "power-saver-turbo-off") == 0)
+        label = _("Power Saver (Turbo Off)");
+
+      gtk_list_store_set (list_store, &iter, 0, profile, 1, label, -1);
       if (g_strcmp0 (profile, on_ac ? DEFAULT_PROFILE_ON_AC : DEFAULT_PROFILE_ON_BATTERY) == 0)
         gtk_combo_box_set_active_iter (GTK_COMBO_BOX (power_profile), &iter);
     }
