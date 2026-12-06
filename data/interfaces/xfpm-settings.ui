@@ -875,16 +875,31 @@
                               </packing>
                             </child>
                             <child>
-                              <object class="GtkLabel" id="power-profile-label-on-battery">
+                              <object class="GtkLabel" id="power-profile-header-on-battery">
                                 <property name="visible">True</property>
                                 <property name="can_focus">False</property>
-                                <property name="label" translatable="yes">Power profile:</property>
-                                <property name="margin_left">18</property>
+                                <property name="label" translatable="yes">&lt;b&gt;Power profile&lt;/b&gt;</property>
+                                <property name="use_markup">True</property>
+                                <property name="margin_top">12</property>
                                 <property name="xalign">0</property>
                               </object>
                               <packing>
                                 <property name="left_attach">0</property>
                                 <property name="top_attach">5</property>
+                                <property name="width">2</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="power-profile-label-on-battery">
+                                <property name="visible">True</property>
+                                <property name="can_focus">False</property>
+                                <property name="label" translatable="yes">Profile:</property>
+                                <property name="margin_left">18</property>
+                                <property name="xalign">0</property>
+                              </object>
+                              <packing>
+                                <property name="left_attach">0</property>
+                                <property name="top_attach">6</property>
                               </packing>
                             </child>
                             <child>
@@ -902,7 +917,7 @@
                               </object>
                               <packing>
                                 <property name="left_attach">1</property>
-                                <property name="top_attach">5</property>
+                                <property name="top_attach">6</property>
                               </packing>
                             </child>
                           </object>
@@ -1064,16 +1079,31 @@
                               </packing>
                             </child>
                             <child>
-                              <object class="GtkLabel" id="power-profile-label-on-ac">
+                              <object class="GtkLabel" id="power-profile-header-on-ac">
                                 <property name="visible">True</property>
                                 <property name="can_focus">False</property>
-                                <property name="label" translatable="yes">Power profile:</property>
-                                <property name="margin_left">18</property>
+                                <property name="label" translatable="yes">&lt;b&gt;Power profile&lt;/b&gt;</property>
+                                <property name="use_markup">True</property>
+                                <property name="margin_top">12</property>
                                 <property name="xalign">0</property>
                               </object>
                               <packing>
                                 <property name="left_attach">0</property>
                                 <property name="top_attach">5</property>
+                                <property name="width">2</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="power-profile-label-on-ac">
+                                <property name="visible">True</property>
+                                <property name="can_focus">False</property>
+                                <property name="label" translatable="yes">Profile:</property>
+                                <property name="margin_left">18</property>
+                                <property name="xalign">0</property>
+                              </object>
+                              <packing>
+                                <property name="left_attach">0</property>
+                                <property name="top_attach">6</property>
                               </packing>
                             </child>
                             <child>
@@ -1091,7 +1121,7 @@
                               </object>
                               <packing>
                                 <property name="left_attach">1</property>
-                                <property name="top_attach">5</property>
+                                <property name="top_attach">6</property>
                               </packing>
                             </child>
                           </object>

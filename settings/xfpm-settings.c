@@ -591,6 +591,8 @@ xfpm_settings_power_supply (XfconfChannel *channel,
     widget_id = on_ac ? "power-profile-label-on-ac" : "power-profile-label-on-battery";
     gtk_widget_hide (GTK_WIDGET (gtk_builder_get_object (xml, widget_id)));
     gtk_widget_hide (power_profile);
+    widget_id = on_ac ? "power-profile-header-on-ac" : "power-profile-header-on-battery";
+    gtk_widget_hide (GTK_WIDGET (gtk_builder_get_object (xml, widget_id)));
   }
 
   /*
