@@ -88,7 +88,7 @@ executable(
   ],
   include_directories: [
     include_directories('..'),
-  ],
+  ] + session_client_fallback_inc,
   dependencies: [
     gio,
     gio_unix,

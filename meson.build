@@ -22,8 +22,8 @@ dependency_versions = {
   'gtk': '>= 3.24.41',
   'libnotify': '>= 0.8.3',
   'xfce4': '>= 4.20.0',
-  'libxfce4ui': '>= 4.21.0',
-  'libxfce4util': '>= 4.21.1',
+  'libxfce4ui': '>= 4.20.0',
+  'libxfce4util': '>= 4.20.0',
   'libxfce4session-client': '>= 4.21.2',
   'upower-glib': '>= 1.90.3',
 
@@ -32,7 +32,7 @@ dependency_versions = {
   'xrandr': '>= 1.5.2',
 
   'wayland': '>= 1.22',
-  'wayland-protocols': '>= 1.45',
+  'wayland-protocols': '>= 1.44',
 
   'polkit': '>= 124',
 }
@@ -49,7 +49,14 @@ upower_glib = dependency('upower-glib', version: dependency_versions['upower-gli
 libxfce4ui = dependency('libxfce4ui-2', version: dependency_versions['libxfce4ui'])
 libxfce4util = dependency('libxfce4util-1.0', version: dependency_versions['libxfce4util'])
 libxfce4windowing = dependency('libxfce4windowing-0', version: dependency_versions['xfce4'])
-libxfce4session_client = dependency('libxfce4session-client-1', version: dependency_versions['libxfce4session-client'])
+# libxfce4session-client only exists since Xfce 4.21; on Xfce 4.20 (Debian 13)
+# the same API is provided by libxfce4ui as XfceSMClient, so fall back to the
+# compat/libxfce4session-client shim header in that case.
+libxfce4session_client = dependency('libxfce4session-client-1', version: dependency_versions['libxfce4session-client'], required: false)
+session_client_fallback_inc = []
+if not libxfce4session_client.found()
+  session_client_fallback_inc += include_directories('compat')
+endif
 xfconf = dependency('libxfconf-0', version: dependency_versions['xfce4'])
 
 # Feature: 'x11'
@@ -164,6 +171,17 @@ foreach header : headers
     feature_cflags += '-DHAVE_@0@=1'.format(header.underscorify().to_upper())
   endif
 endforeach
+
+# libxfce4util 4.21 added the xfce_systemd_*_with_flags() calls (and
+# suspend-then-hibernate support via systemd).  On Xfce 4.20 (Debian 13)
+# those symbols do not exist, so src/xfpm-power.c falls back to the plain
+# xfce_systemd_*() calls and reports suspend-then-hibernate as unavailable.
+if cc.has_header_symbol('libxfce4util/xfce-systemd.h', 'xfce_systemd_suspend_with_flags', dependencies: libxfce4util)
+  feature_cflags += '-DHAVE_XFCE_SYSTEMD_WITH_FLAGS=1'
+endif
+if cc.has_header_symbol('libxfce4util/xfce-systemd.h', 'xfce_systemd_can_suspend_then_hibernate', dependencies: libxfce4util)
+  feature_cflags += '-DHAVE_XFCE_SYSTEMD_SUSPEND_THEN_HIBERNATE=1'
+endif
 
 libm = cc.find_library('m', required: true)
 

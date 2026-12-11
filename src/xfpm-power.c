@@ -268,9 +268,16 @@ xfpm_power_report_error (XfpmPower *power,
                                  XFPM_NOTIFY_CRITICAL);
 }
 
+/* libxfce4util < 4.21 has no *_with_flags variants; there the plain call
+ * (with inhibitors already handled by xfpm_power_sleep() above) is used. */
+#ifdef HAVE_XFCE_SYSTEMD_WITH_FLAGS
 #define XFCE_SYSTEMD_METHOD(method, systemd, force, error) \
   (force ? xfce_systemd_##method##_with_flags (systemd, XFCE_SYSTEMD_SKIP_INHIBITORS, error) \
          : xfce_systemd_##method (systemd, TRUE, error))
+#else
+#define XFCE_SYSTEMD_METHOD(method, systemd, force, error) \
+  xfce_systemd_##method (systemd, TRUE, error)
+#endif
 
 static void
 xfpm_power_sleep (XfpmPower *power,
@@ -414,6 +421,7 @@ xfpm_power_sleep (XfpmPower *power,
     if (error != NULL && xfpm_suspend_try_action (XFPM_HYBRID_SLEEP))
       g_clear_error (&error);
   }
+#ifdef HAVE_XFCE_SYSTEMD_SUSPEND_THEN_HIBERNATE
   else if (g_strcmp0 (sleep_time, "SuspendThenHibernate") == 0)
   {
     if (power->priv->systemd != NULL
@@ -423,6 +431,7 @@ xfpm_power_sleep (XfpmPower *power,
       g_warning ("Failed to suspend then hibernate via systemd: %s", error->message);
     }
   }
+#endif
   else
   {
     g_warn_if_reached ();
@@ -2193,11 +2202,13 @@ xfpm_power_can_suspend_then_hibernate (XfpmPower *power,
                                        gboolean *can_suspend_then_hibernate,
                                        gboolean *auth_suspend_then_hibernate)
 {
+#ifdef HAVE_XFCE_SYSTEMD_SUSPEND_THEN_HIBERNATE
   if (power->priv->systemd != NULL)
   {
     if (xfce_systemd_can_suspend_then_hibernate (power->priv->systemd, can_suspend_then_hibernate, auth_suspend_then_hibernate, NULL))
       return;
   }
+#endif
   // no consolekit support (xfce_consolekit_can_suspend_then_hibernate)
 
   if (can_suspend_then_hibernate != NULL)
