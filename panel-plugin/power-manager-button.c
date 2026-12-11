@@ -33,6 +33,7 @@
 #include "common/xfpm-notify.h"
 #include "common/xfpm-power-common.h"
 
+#include <gio/gdesktopappinfo.h>
 #include <gtk/gtk.h>
 #include <libxfce4ui/libxfce4ui.h>
 #include <libxfce4util/libxfce4util.h>
@@ -1258,31 +1259,62 @@ power_manager_button_menu_add_device (PowerManagerButton *button,
   return TRUE;
 }
 
+static GtkWidget *
+find_menu_item_label (GtkWidget *widget)
+{
+  if (GTK_IS_LABEL (widget))
+    return widget;
+
+  if (GTK_IS_CONTAINER (widget))
+  {
+    GList *children = gtk_container_get_children (GTK_CONTAINER (widget));
+
+    for (GList *l = children; l != NULL; l = l->next)
+    {
+      GtkWidget *found = find_menu_item_label (GTK_WIDGET (l->data));
+
+      if (found != NULL)
+      {
+        g_list_free (children);
+        return found;
+      }
+    }
+    g_list_free (children);
+  }
+
+  return NULL;
+}
+
 static void
 add_inhibitor_to_menu (PowerManagerButton *button,
                        const gchar *text)
 {
-  GtkWidget *mi, *img;
-
-  /* Translators this is to display which app is inhibiting
-   * power in the plugin menu. Example:
-   * VLC is currently inhibiting power management
-   */
-  gchar *label = g_strdup_printf (_("%s is currently inhibiting power management"), text);
+  g_autofree gchar *basename = g_path_is_absolute (text) ? g_path_get_basename (text) : g_strdup (text);
+  g_autofree gchar *desktop_id = g_str_has_suffix (basename, ".desktop")
+                                 ? g_strdup (basename) : g_strconcat (basename, ".desktop", NULL);
+  g_autoptr(GDesktopAppInfo) app = g_desktop_app_info_new (desktop_id);
+  const gchar *name = app ? g_app_info_get_display_name (G_APP_INFO (app)) : basename;
+  /* Translators: %s is the name of the application pausing power saving. */
+  g_autofree gchar *label = g_strdup_printf (_("%s · Power saving paused"), name);
+  GtkWidget *mi, *img, *status;
 
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   mi = gtk_image_menu_item_new_with_label (label);
-  G_GNUC_END_IGNORE_DEPRECATIONS
-  /* add the image */
   img = gtk_image_new_from_icon_name ("dialog-information", GTK_ICON_SIZE_MENU);
-  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   gtk_image_menu_item_set_image (GTK_IMAGE_MENU_ITEM (mi), img);
   G_GNUC_END_IGNORE_DEPRECATIONS
 
+  status = find_menu_item_label (mi);
+  if (status != NULL)
+  {
+    gtk_label_set_single_line_mode (GTK_LABEL (status), TRUE);
+    gtk_label_set_max_width_chars (GTK_LABEL (status), 36);
+    gtk_label_set_ellipsize (GTK_LABEL (status), PANGO_ELLIPSIZE_END);
+  }
+  gtk_widget_set_tooltip_text (mi, text);
   gtk_widget_set_can_focus (mi, FALSE);
-  gtk_widget_show (mi);
+  gtk_widget_show_all (mi);
   gtk_menu_shell_append (GTK_MENU_SHELL (button->priv->menu), mi);
-  g_free (label);
 }
 
 static void
