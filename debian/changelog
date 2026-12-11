@@ -1,0 +1,11 @@
+xfce4-power-manager (4.21.1-1+opencode7) trixie; urgency=medium
+
+  * Local Debian 13 package based on upstream master (ae06e5f2,
+    4.21.1-dev) instead of the Debian 4.20.0 source.
+  * Port the desktop power customizations: readable power profile names
+    with an aligned Profile row under a separate heading in settings,
+    and compact single-line inhibitor notices in the panel plugin menu.
+  * Build against Debian 13's Xfce 4.20 libraries via the
+    libxfce4session-client compat shim and xfce_systemd feature checks.
+
+ -- Rasyid Rafi <69502214+rasyidrafi@users.noreply.github.com>  Fri, 11 Dec 2026 15:14:19 +0700

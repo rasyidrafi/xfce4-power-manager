@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+# The Meson build generates the settings UI resources (gresource) and the
+# Wayland protocol sources itself; the wlr-protocols submodule must have
+# been checked out before building (see protocols/meson.build).
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-Dx11=enabled \
+		-Dwayland=enabled \
+		-Dpanel-plugin=enabled \
+		-Dpolkit=enabled
+
+override_dh_missing:
+	dh_missing --fail-missing
